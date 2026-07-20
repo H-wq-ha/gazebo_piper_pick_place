@@ -1,0 +1,117 @@
+<?xml version="1.0" ?>
+<sdf version="1.6">
+  <world name="piper_pick_world">
+    <!-- Gazebo ROS 基础插件 -->
+    <plugin name="gazebo_ros_init" filename="libgazebo_ros_init.so"/>
+    <plugin name="gazebo_ros_factory" filename="libgazebo_ros_factory.so"/>
+    <plugin name="gazebo_ros_state" filename="libgazebo_ros_state.so"/>
+
+    <!-- link_attacher 插件：提供 /piper/attach 和 /piper/detach 服务 -->
+    <plugin name="piper_link_attacher" filename="libpiper_link_attacher.so"/>
+
+    <gravity>0 0 -10.0</gravity>
+    <include>
+      <uri>model://sun</uri>
+    </include>
+    <include>
+      <uri>model://ground_plane</uri>
+    </include>
+
+    <!-- 红色方块 -->
+    <model name="red_box">
+      <static>false</static>
+      <pose>0.36 -0.16 0.030 0 0 0</pose>
+      <link name="link">
+        <gravity>true</gravity>
+        <velocity_decay><linear>1.00</linear><angular>1.00</angular></velocity_decay>
+        <inertial>
+          <mass>0.030</mass>
+          <inertia>
+            <ixx>1.1e-05</ixx>
+            <ixy>0</ixy>
+            <ixz>0</ixz>
+            <iyy>1.1e-05</iyy>
+            <iyz>0</iyz>
+            <izz>8.0e-06</izz>
+          </inertia>
+        </inertial>
+        <collision name="collision">
+          <geometry><box><size>0.020 0.020 0.060</size></box></geometry>
+          <surface>
+            <friction><ode><mu>5</mu><mu2>5</mu2></ode></friction>
+            <contact><ode><kp>80000</kp><kd>20</kd><min_depth>0.001</min_depth><max_vel>0.1</max_vel></ode></contact>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>0.020 0.020 0.060</size></box></geometry>
+          <material><ambient>1 0 0 1</ambient><diffuse>1 0 0 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- 绿色圆柱 -->
+    <model name="green_cylinder">
+      <static>false</static>
+      <pose>0.45 0.02 0.030 0 0 0</pose>
+      <link name="link">
+        <gravity>true</gravity>
+        <velocity_decay><linear>1.00</linear><angular>1.00</angular></velocity_decay>
+        <inertial>
+          <mass>0.030</mass>
+          <inertia>
+            <ixx>9.7e-06</ixx>
+            <ixy>0</ixy>
+            <ixz>0</ixz>
+            <iyy>9.7e-06</iyy>
+            <iyz>0</iyz>
+            <izz>2.4e-06</izz>
+          </inertia>
+        </inertial>
+        <collision name="collision">
+          <geometry><cylinder><radius>0.010</radius><length>0.060</length></cylinder></geometry>
+          <surface>
+            <friction><ode><mu>5</mu><mu2>5</mu2></ode></friction>
+            <contact><ode><kp>80000</kp><kd>20</kd><min_depth>0.001</min_depth><max_vel>0.1</max_vel></ode></contact>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry><cylinder><radius>0.010</radius><length>0.060</length></cylinder></geometry>
+          <material><ambient>0 0.85 0 1</ambient><diffuse>0 0.85 0 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- 蓝色目标（用圆柱几何体减少倾倒） -->
+    <model name="blue_sphere">
+      <static>false</static>
+      <pose>0.55 0.17 0.030 0 0 0</pose>
+      <link name="link">
+        <gravity>true</gravity>
+        <velocity_decay><linear>1.00</linear><angular>1.00</angular></velocity_decay>
+        <inertial>
+          <mass>0.030</mass>
+          <inertia>
+            <ixx>7.5e-06</ixx>
+            <ixy>0</ixy>
+            <ixz>0</ixz>
+            <iyy>7.5e-06</iyy>
+            <iyz>0</iyz>
+            <izz>7.5e-06</izz>
+          </inertia>
+        </inertial>
+        <collision name="collision">
+          <geometry><cylinder><radius>0.010</radius><length>0.060</length></cylinder></geometry>
+          <surface>
+            <friction><ode><mu>5</mu><mu2>5</mu2></ode></friction>
+            <contact><ode><kp>80000</kp><kd>20</kd><min_depth>0.001</min_depth><max_vel>0.1</max_vel></ode></contact>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry><cylinder><radius>0.010</radius><length>0.060</length></cylinder></geometry>
+          <material><ambient>0 0.1 1 1</ambient><diffuse>0 0.1 1 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+  </world>
+</sdf>
