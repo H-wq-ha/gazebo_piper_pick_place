@@ -1,0 +1,35 @@
+{
+  "C_Cpp.default.compilerPath": "/usr/bin/c++",
+  "C_Cpp.default.compileCommands": "${workspaceFolder}/build/compile_commands.json",
+  "C_Cpp.default.intelliSenseMode": "linux-gcc-x64",
+  "C_Cpp.default.cppStandard": "c++17",
+  "C_Cpp.default.includePath": [
+    "${workspaceFolder}/src/**",
+    "${workspaceFolder}/install/**/include/**",
+    "${workspaceFolder}/build/my_piper_gazebo/rosidl_generator_cpp",
+    "/opt/ros/humble/include/**",
+    "/opt/ros/humble/include/control_msgs",
+    "/usr/include/gazebo-11",
+    "/usr/include/sdformat-9.7",
+    "/usr/include/bullet",
+    "/usr/include/OGRE",
+    "/usr/include/OGRE/Terrain",
+    "/usr/include/OGRE/Paging",
+    "/usr/include/simbody",
+    "/usr/include/ignition/**",
+    "/usr/include/eigen3",
+    "/usr/include/x86_64-linux-gnu",
+    "/usr/local/include",
+    "/usr/include"
+  ],
+  "C_Cpp.default.browse.path": [
+    "${workspaceFolder}/src",
+    "${workspaceFolder}/install",
+    "${workspaceFolder}/build/my_piper_gazebo/rosidl_generator_cpp",
+    "/opt/ros/humble/include",
+    "/usr/include/gazebo-11",
+    "/usr/include/sdformat-9.7",
+    "/usr/include/ignition"
+  ],
+  "C_Cpp.default.browse.limitSymbolsToIncludedHeaders": false
+}

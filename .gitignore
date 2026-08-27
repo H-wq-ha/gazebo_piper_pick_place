@@ -1,0 +1,32 @@
+# ROS 2 / colcon generated directories
+build/
+install/
+log/
+
+# CMake generated files
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+Makefile
+compile_commands.json
+
+# Compiled and temporary artifacts
+*.o
+*.obj
+*.so
+*.a
+*.la
+
+# Python cache and test artifacts
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Editor and OS temporary files
+*~
+*.swp
+*.swo
+.DS_Store
+
+# ROS logs created outside the workspace
+.ros/

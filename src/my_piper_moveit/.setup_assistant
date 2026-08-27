@@ -1,0 +1,25 @@
+moveit_setup_assistant_config:
+  urdf:
+    package: my_piper_description
+    relative_path: urdf/piper_description.urdf
+  srdf:
+    relative_path: config/piper.srdf
+  package_settings:
+    author_name: 12
+    author_email: 1234567890@qq.com
+    generated_timestamp: 1787645184
+  control_xacro:
+    command:
+      - position
+    state:
+      - position
+      - velocity
+  modified_urdf:
+    xacros:
+      - control_xacro
+  control_xacro:
+    command:
+      - position
+    state:
+      - position
+      - velocity
