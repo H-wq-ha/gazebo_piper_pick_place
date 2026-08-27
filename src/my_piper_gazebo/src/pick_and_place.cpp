@@ -119,7 +119,7 @@ int main(int argc, char *argv[])
  
     target_pose.position.x = red_position.position.x - tcp_length;
     target_pose.position.y = red_position.position.y;
-    target_pose.position.z = red_position.position.z + 0.10;
+    target_pose.position.z = red_position.position.z + 0.05;
 
     move_group.setPoseTarget(target_pose);
 
