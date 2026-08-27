@@ -10,7 +10,9 @@
 
 #include <moveit/move_group_interface/move_group_interface.h>
 #include <moveit_msgs/msg/robot_trajectory.hpp>
+#include  <my_piper_gazebo/srv/attach.hpp>
 
+using Attach = my_piper_gazebo::srv::Attach;
 using moveit::planning_interface::MoveGroupInterface;
 using FollowJointTrajectory = control_msgs::action::FollowJointTrajectory;
 
@@ -29,6 +31,24 @@ int main(int argc, char *argv[])
         return 1;
     }
 
+    auto attach_client = grasp_node->create_client<Attach>("/link_attacher/attach");
+    if(!attach_client->wait_for_service(std::chrono::seconds(3))){
+        RCLCPP_ERROR(grasp_node->get_logger(), "Attach service unavaliable");
+        return 1;
+    }
+
+     auto detach_client = grasp_node->create_client<Attach>("/link_attacher/detach");
+    if(!detach_client->wait_for_service(std::chrono::seconds(3))){
+        RCLCPP_ERROR(grasp_node->get_logger(), "Detach service unavaliable");
+        return 1;
+    }
+
+
+    auto request = std::make_shared<Attach::Request>();
+    request -> parent_model = "piper";
+    request -> parent_link = "link6";
+    request -> child_model = "red";
+    request -> child_link = "link";
 
     auto node = std::make_shared<rclcpp::Node>(
         "pick_and_place",
@@ -78,60 +98,28 @@ int main(int argc, char *argv[])
     auto result_future = grasp_client->async_get_result(goal_handle);
     rclcpp::spin_until_future_complete(grasp_node, result_future);
     RCLCPP_INFO(grasp_node->get_logger(), "grasp open succeed!!");
+    double tcp_length = 0.1358;
     //首先打开夹爪，前往规划地点上5cm -> 下降8cm -> 上升10cm
      /*
      圆柱半径0.012m , 高度0.10m
      坐标：
-    red 0.40 -0.18 0.05
-    green 0.40 0.18 0.05
-    blue 0.40 0.18 0.05
+    red 0.55 -0.18 0.05
      */
     geometry_msgs::msg::Pose target_pose;
     geometry_msgs::msg::Pose red_position;
-    geometry_msgs::msg::Pose green_position;
-    geometry_msgs::msg::Pose blue_position;
+    geometry_msgs::msg::Pose origin_pose;
 
-    red_position = move_group.getCurrentPose().pose;
-    green_position = move_group.getCurrentPose().pose;
-    blue_position = move_group.getCurrentPose().pose;
+    red_position.position.x = 0.55;
+    red_position.position.y = -0.18;
+    red_position.position.z = 0.05;
+
     target_pose = move_group.getCurrentPose().pose;
+    origin_pose = move_group.getCurrentPose().pose;
 
-    // target_pose.position.x = 0.40 - 0.1358;
-    // target_pose.position.y = -0.18;
-    // target_pose.position.z = 0.20;
-    target_pose.position.x = red_position.position.x - 0.1358;
+ 
+    target_pose.position.x = red_position.position.x - tcp_length;
     target_pose.position.y = red_position.position.y;
-    target_pose.position.z = red_position.position.z + 0.35;
-
-    std::vector<geometry_msgs::msg::Pose> waypoints;
-    waypoints.push_back(target_pose);
-
-    moveit_msgs::msg::RobotTrajectory trajectory;
-
-    const double eef_step = 0.005;
-    const double jump_threshold = 0.0;
-    const bool avoid_collisions = true;
-
-    double fraction = move_group.computeCartesianPath(
-        waypoints,
-        eef_step,
-        jump_threshold,
-        trajectory,
-        avoid_collisions
-    );
-    RCLCPP_INFO(node -> get_logger(),
-    "Cartesian path: %.2f%%",
-    fraction * 100.0
-    );
-
-    if(fraction < 0.90){
-        RCLCPP_ERROR(node -> get_logger(),
-        "Cartesian planning failed: only %.2f%% completed", fraction * 100.0);
-        executor.cancel();
-        spinner.join();
-        rclcpp::shutdown();
-        return 1;
-    }
+    target_pose.position.z = red_position.position.z + 0.10;
 
     move_group.setPoseTarget(target_pose);
 
@@ -151,11 +139,19 @@ int main(int argc, char *argv[])
         RCLCPP_ERROR(node->get_logger(), "planning Failed");
     }
 
+    auto future = attach_client -> async_send_request(request);
+
+    if(rclcpp::spin_until_future_complete(grasp_node, future) == rclcpp::FutureReturnCode::SUCCESS){
+        auto response = future.get();
+        RCLCPP_INFO(grasp_node->get_logger(), "Attach succeed");
+    }
+
+
     std::this_thread::sleep_for(std::chrono::seconds(2));
-    RCLCPP_INFO(node->get_logger(), "Start second plan");
+    RCLCPP_INFO(node->get_logger(), "Start 2th plan");
 
 
-    target_pose.position.z -= 0.15;
+    target_pose.position.z += 0.15;
 
     move_group.setPoseTarget(target_pose);
     plan_result = move_group.plan(plan);
@@ -171,6 +167,55 @@ int main(int argc, char *argv[])
     }else{
         RCLCPP_ERROR(node->get_logger(), "The Plan_2 Planning Failed");
     }
+
+    std::this_thread::sleep_for(std::chrono::seconds(2));
+    RCLCPP_INFO(node->get_logger(), "Start 3th plan");
+
+
+    target_pose.position.y += 0.30;
+
+    move_group.setPoseTarget(target_pose);
+    plan_result = move_group.plan(plan);
+    if(plan_result == moveit::core::MoveItErrorCode::SUCCESS){
+        RCLCPP_INFO(node->get_logger(), "The Plan_3 Successed");
+
+        auto execute_result = move_group.execute(plan);
+        if(execute_result == moveit::core::MoveItErrorCode::SUCCESS){
+            RCLCPP_INFO(node->get_logger(), "The Plan_3 Execute Successed");
+        }else{
+            RCLCPP_ERROR(node->get_logger(), "The Plan_3 Execute Failed");
+        }
+    }else{
+        RCLCPP_ERROR(node->get_logger(), "The Plan_3 Planning Failed");
+    }
+
+     future = detach_client -> async_send_request(request);
+
+    if(rclcpp::spin_until_future_complete(grasp_node, future) == rclcpp::FutureReturnCode::SUCCESS){
+        auto response = future.get();
+        RCLCPP_INFO(grasp_node->get_logger(), "Attach succeed");
+    }
+
+    std::this_thread::sleep_for(std::chrono::seconds(2));
+    RCLCPP_INFO(node->get_logger(), "Start 4th plan");
+
+
+    move_group.setPoseTarget(origin_pose);
+    plan_result = move_group.plan(plan);
+    if(plan_result == moveit::core::MoveItErrorCode::SUCCESS){
+        RCLCPP_INFO(node->get_logger(), "The Plan_4 Successed");
+
+        auto execute_result = move_group.execute(plan);
+        if(execute_result == moveit::core::MoveItErrorCode::SUCCESS){
+            RCLCPP_INFO(node->get_logger(), "The Plan_4 Execute Successed");
+        }else{
+            RCLCPP_ERROR(node->get_logger(), "The Plan_4 Execute Failed");
+        }
+    }else{
+        RCLCPP_ERROR(node->get_logger(), "The Plan_4 Planning Failed");
+    }
+
+
 
     executor.cancel();
     spinner.join();

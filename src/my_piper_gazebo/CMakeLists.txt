@@ -95,6 +95,11 @@ ament_target_dependencies(
   trajectory_msgs
 )
 
+target_link_libraries(
+  pick_and_place
+  "${cpp_typesupport_target}"
+)
+
 install(
   TARGETS moveit_demo pick_and_place
   DESTINATION lib/${PROJECT_NAME}
